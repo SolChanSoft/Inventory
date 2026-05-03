@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>사용자 수정</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">Inventory</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/admin/users">사용자 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>사용자 수정</h1>
+        </div>
+
+        <section class="card">
+            <p th:if="${errorMessage}" class="error-message" th:text="${errorMessage}">
+                오류 메시지
+            </p>
+
+            <form th:action="@{/admin/users/{id}/edit(id=${user.id})}" method="post">
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label>아이디</label>
+                        <input type="text" th:value="${user.username}" readonly>
+                    </div>
+
+                    <div class="form-row">
+                        <label>사용자 이름</label>
+                        <input type="text" name="displayName" th:value="${request.displayName}" required>
+                    </div>
+
+                    <div class="form-row">
+                        <label>권한</label>
+                        <select name="role" required>
+                            <option th:each="role : ${roles}"
+                                    th:value="${role}"
+                                    th:text="${role}"
+                                    th:selected="${role == request.role}">
+                                USER
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <label>상태</label>
+                        <select name="active">
+                            <option value="true" th:selected="${request.active}">사용</option>
+                            <option value="false" th:selected="${!request.active}">중지</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button type="submit" class="btn-primary">저장</button>
+                    <a href="/admin/users" class="btn btn-secondary">취소</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+</body>
+</html>

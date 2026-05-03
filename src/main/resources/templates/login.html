@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>로그인</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+<div class="naver-login-wrap">
+    <div class="naver-login-box">
+        <div class="naver-login-logo">Inventory</div>
+        <div class="naver-login-description">재고관리 시스템</div>
+
+        <p th:if="${param.error}" class="login-error">
+            아이디 또는 비밀번호가 올바르지 않습니다.
+        </p>
+
+        <p th:if="${param.logout}" class="login-notice">
+            로그아웃되었습니다.
+        </p>
+
+        <form method="post" action="/login" class="naver-login-form">
+            <div class="naver-input-group">
+                <input type="text"
+                       name="username"
+                       placeholder="아이디"
+                       required
+                       autofocus>
+            </div>
+
+            <div class="naver-input-group">
+                <input type="password"
+                       name="password"
+                       placeholder="비밀번호"
+                       required>
+            </div>
+
+            <button type="submit" class="naver-login-button">로그인</button>
+        </form>
+
+        <div class="naver-login-info">
+            계정이 없으신가요?
+            <a href="/register"><strong>회원가입</strong></a>
+        </div>
+
+        <div class="naver-login-info">
+            초기 관리자 계정 <strong>admin / 1234</strong>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>사용자 관리</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">Inventory</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/admin/users">사용자 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>사용자 관리</h1>
+            <div class="page-actions">
+                <a href="/admin/users/new" class="btn btn-primary">사용자 등록</a>
+            </div>
+        </div>
+
+        <p th:if="${successMessage}" class="notice" th:text="${successMessage}">
+            성공 메시지
+        </p>
+
+        <section class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>아이디</th>
+                        <th>이름</th>
+                        <th>권한</th>
+                        <th>상태</th>
+                        <th class="text-center">관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}">1</td>
+                        <td th:text="${user.username}">admin</td>
+                        <td th:text="${user.displayName}">관리자</td>
+                        <td>
+                            <span class="badge" th:text="${user.role}">ADMIN</span>
+                        </td>
+                        <td>
+                            <span th:if="${user.active}" class="badge">사용</span>
+                            <span th:if="${!user.active}" class="badge"
+                                  style="background:#ffebee; color:#c62828;">중지</span>
+                        </td>
+                        <td class="text-center">
+                            <a th:href="@{/admin/users/{id}/edit(id=${user.id})}"
+                               class="btn btn-sm btn-secondary">수정</a>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="6" class="text-center empty-row">등록된 사용자가 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

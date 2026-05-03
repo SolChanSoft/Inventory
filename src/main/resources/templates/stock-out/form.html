@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${formTitle}">출고 등록</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1 th:text="${formTitle}">출고 등록</h1>
+            <div class="page-actions">
+                <a class="btn btn-secondary" href="/stock-outs">출고 목록</a>
+                <a class="btn btn-success" href="/inventories">현재 재고</a>
+            </div>
+        </div>
+
+        <p th:if="${errorMessage}" th:text="${errorMessage}" class="error-message"></p>
+
+        <form method="post" th:action="${formAction}" th:object="${stockOutForm}" class="card">
+            <div class="form-grid">
+                <div class="form-row">
+                    <label>출고일자</label>
+                    <input type="date" th:field="*{stockOutDate}" required>
+                </div>
+
+                <div class="form-row">
+                    <label>품목</label>
+                    <select th:field="*{itemId}" required>
+                        <option value="">선택하세요</option>
+                        <option th:each="item : ${items}"
+                                th:value="${item.id}"
+                                th:text="${item.name + ' / ' + item.specification}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>수량</label>
+                    <input type="number" th:field="*{quantity}" min="1" step="1" required>
+                </div>
+
+                <div class="form-row">
+                    <label>출고처/사용처</label>
+                    <input type="text" th:field="*{destination}" placeholder="예: 사무실, 현장, 고객사">
+                </div>
+
+                <div class="form-row full">
+                    <label>메모</label>
+                    <textarea th:field="*{memo}"></textarea>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">저장</button>
+                <a class="btn btn-secondary" href="/stock-outs">취소</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

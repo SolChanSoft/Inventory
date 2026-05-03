@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>구입처 등록</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/stock-histories">입출고 이력</a>
+            <a href="/items">품목 관리</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>구입처 등록</h1>
+            <div class="page-actions">
+                <a class="btn btn-secondary" href="/suppliers">구입처 목록</a>
+            </div>
+        </div>
+
+        <p th:if="${errorMessage}" th:text="${errorMessage}" class="error-message"></p>
+
+        <form method="post" action="/suppliers" class="card">
+            <input type="hidden" name="returnUrl" th:value="${returnUrl}">
+
+            <div class="form-grid">
+                <div class="form-row">
+                    <label>상호</label>
+                    <input type="text" name="companyName" th:value="${companyName}" required>
+                </div>
+
+                <div class="form-row">
+                    <label>연락처</label>
+                    <input type="text" name="phone" th:value="${phone}" placeholder="예: 02-1234-5678">
+                </div>
+
+                <div class="form-row full">
+                    <label>주소</label>
+                    <input type="text" name="address" th:value="${address}">
+                </div>
+
+                <div class="form-row full">
+                    <label>메모</label>
+                    <textarea name="memo" th:text="${memo}"></textarea>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">저장</button>
+                <a class="btn btn-secondary" href="/suppliers">취소</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>재고관리 대시보드</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="modern-layout">
+    <aside class="sidebar">
+        <div class="sidebar-logo">Inventory</div>
+        <div class="sidebar-subtitle">재고관리 시스템</div>
+
+        <div class="sidebar-section-title">Main</div>
+        <div class="sidebar-menu">
+            <a href="/">🏠 홈</a>
+            <a href="/stock-ins/new" class="primary-action">➕ 입고 등록</a>
+            <a href="/stock-outs/new" class="primary-action">➖ 출고 등록</a>
+        </div>
+
+        <div class="sidebar-section-title">Management</div>
+        <div class="sidebar-menu">
+            <a href="/stock-ins">📥 입고 목록</a>
+            <a href="/stock-outs">📤 출고 목록</a>
+            <a href="/inventories">📦 현재 재고</a>
+            <a href="/stock-histories">📊 입출고 이력</a>
+        </div>
+
+        <div class="sidebar-section-title">Master</div>
+        <div class="sidebar-menu">
+            <a href="/items">🏷️ 품목 관리</a>
+            <a href="/suppliers">🏢 구입처 관리</a>
+            <a href="/usage-types">🗂️ 용도 관리</a>
+        </div>
+
+        <div class="sidebar-section-title">Account</div>
+        <div class="sidebar-menu">
+            <a href="#">👤 <span th:text="${#authentication.name}">user</span></a>
+            <a href="/account/password">🔐 비밀번호 변경</a>
+            <a href="/admin/users" sec:authorize="hasRole('ADMIN')">👥 사용자 관리</a>
+            <a href="/logout">🚪 로그아웃</a>
+        </div>
+
+    </aside>
+
+    <main class="modern-main">
+        <div class="modern-header">
+            <div class="modern-header-title">
+                <h1>재고관리 대시보드</h1>
+                <p>입고, 출고, 현재 재고와 재고 부족 현황을 한눈에 확인하세요.</p>
+            </div>
+
+            <div class="modern-header-actions">
+                <a class="btn btn-primary" href="/stock-ins/new">입고 등록</a>
+                <a class="btn btn-secondary" href="/stock-outs/new">출고 등록</a>
+                <a class="btn btn-success" href="/inventories">재고 보기</a>
+            </div>
+        </div>
+
+        <div class="hero-dashboard">
+            <section class="hero-card">
+                <h2>오늘의 재고 현황</h2>
+                <p>
+                    오늘 입고와 출고 현황, 재고 부족 품목을 빠르게 확인하고
+                    필요한 업무로 바로 이동할 수 있습니다.
+                </p>
+
+                <div class="hero-card-actions">
+                    <a class="hero-btn" href="/stock-ins/new">입고 등록하기</a>
+                    <a class="hero-btn secondary" href="/stock-histories">이력 보기</a>
+                </div>
+            </section>
+
+            <section class="alert-card">
+                <div class="alert-title">재고 부족 품목</div>
+                <div class="alert-number">
+                    <span th:text="${#numbers.formatInteger(lowStockItemCount, 0, 'COMMA')}">0</span>
+                </div>
+                <div class="alert-desc">
+                    현재 재고가 부족 기준 이하인 품목입니다.
+                    필요한 품목은 입고 등록을 진행하세요.
+                </div>
+                <div class="button-row">
+                    <a class="btn btn-danger" href="/inventories?lowStockOnly=true">재고 부족 보기</a>
+                </div>
+            </section>
+        </div>
+
+        <div class="modern-stat-grid">
+            <div class="modern-stat-card green">
+                <div class="modern-stat-icon">📥</div>
+                <div class="modern-stat-label">오늘 입고</div>
+                <div class="modern-stat-value">
+                    <span th:text="${#numbers.formatInteger(todayStockInCount, 0, 'COMMA')}">0</span> 건
+                </div>
+            </div>
+
+            <div class="modern-stat-card orange">
+                <div class="modern-stat-icon">📤</div>
+                <div class="modern-stat-label">오늘 출고</div>
+                <div class="modern-stat-value">
+                    <span th:text="${#numbers.formatInteger(todayStockOutCount, 0, 'COMMA')}">0</span> 건
+                </div>
+            </div>
+
+            <div class="modern-stat-card">
+                <div class="modern-stat-icon">🏷️</div>
+                <div class="modern-stat-label">전체 품목</div>
+                <div class="modern-stat-value">
+                    <span th:text="${#numbers.formatInteger(totalItemCount, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+
+            <div class="modern-stat-card red">
+                <div class="modern-stat-icon">⚠️</div>
+                <div class="modern-stat-label">재고 부족</div>
+                <div class="modern-stat-value">
+                    <span th:text="${#numbers.formatInteger(lowStockItemCount, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+
+            <div class="modern-stat-card purple">
+                <div class="modern-stat-icon">📦</div>
+                <div class="modern-stat-label">총 재고 수량</div>
+                <div class="modern-stat-value">
+                    <span th:text="${#numbers.formatInteger(totalInventoryQuantity, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-action-grid">
+            <a href="/stock-ins/new" class="quick-action-card">
+                <div class="quick-action-title">입고 등록</div>
+                <div class="quick-action-desc">새로 들어온 물품을 등록하고 현재 재고를 증가시킵니다.</div>
+            </a>
+
+            <a href="/stock-outs/new" class="quick-action-card">
+                <div class="quick-action-title">출고 등록</div>
+                <div class="quick-action-desc">사용 또는 반출된 물품을 등록하고 재고를 차감합니다.</div>
+            </a>
+
+            <a href="/stock-histories" class="quick-action-card">
+                <div class="quick-action-title">입출고 이력</div>
+                <div class="quick-action-desc">품목별 입고와 출고 흐름을 통합 조회합니다.</div>
+            </a>
+
+            <a href="/items" class="quick-action-card">
+                <div class="quick-action-title">품목 관리</div>
+                <div class="quick-action-desc">품명, 규격, 사용 여부를 관리합니다.</div>
+            </a>
+        </div>
+
+        <div class="modern-content-grid">
+            <section class="modern-panel">
+                <div class="modern-panel-header">
+                    <h2>최근 입고</h2>
+                    <a class="btn btn-sm btn-secondary" href="/stock-ins">더보기</a>
+                </div>
+
+                <div class="modern-panel-body table-responsive">
+                    <table class="mini-table">
+                        <thead>
+                        <tr>
+                            <th>입고일자</th>
+                            <th>품명</th>
+                            <th class="text-right">수량</th>
+                            <th>구입처</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="stockIn : ${recentStockIns}">
+                            <td th:text="${stockIn.stockInDate}"></td>
+                            <td th:text="${stockIn.item != null ? stockIn.item.name : stockIn.itemName}"></td>
+                            <td class="text-right" th:text="${#numbers.formatInteger(stockIn.quantity, 0, 'COMMA')}"></td>
+                            <td th:text="${stockIn.supplier != null ? stockIn.supplier.companyName : ''}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentStockIns)}">
+                            <td colspan="4" class="text-center empty-row">최근 입고 내역이 없습니다.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="modern-panel">
+                <div class="modern-panel-header">
+                    <h2>최근 출고</h2>
+                    <a class="btn btn-sm btn-secondary" href="/stock-outs">더보기</a>
+                </div>
+
+                <div class="modern-panel-body table-responsive">
+                    <table class="mini-table">
+                        <thead>
+                        <tr>
+                            <th>출고일자</th>
+                            <th>품명</th>
+                            <th class="text-right">수량</th>
+                            <th>사용처</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="stockOut : ${recentStockOuts}">
+                            <td th:text="${stockOut.stockOutDate}"></td>
+                            <td th:text="${stockOut.item != null ? stockOut.item.name : ''}"></td>
+                            <td class="text-right" th:text="${#numbers.formatInteger(stockOut.quantity, 0, 'COMMA')}"></td>
+                            <td th:text="${stockOut.destination}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(recentStockOuts)}">
+                            <td colspan="4" class="text-center empty-row">최근 출고 내역이 없습니다.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <section class="modern-panel">
+            <div class="modern-panel-header">
+                <h2>재고 부족 품목</h2>
+                <a class="btn btn-sm btn-secondary" href="/inventories?lowStockOnly=true">더보기</a>
+            </div>
+
+            <div class="modern-panel-body table-responsive">
+                <table class="mini-table">
+                    <thead>
+                    <tr>
+                        <th>품명</th>
+                        <th>규격</th>
+                        <th class="text-right">현재 수량</th>
+                        <th class="text-center">상태</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inventory : ${lowStockInventories}">
+                        <td th:text="${inventory.item != null ? inventory.item.name : ''}"></td>
+                        <td th:text="${inventory.item != null ? inventory.item.specification : ''}"></td>
+                        <td class="text-right"
+                            th:classappend="${inventory.quantity == 0 ? ' stock-zero' : ' stock-low'}"
+                            th:text="${#numbers.formatInteger(inventory.quantity, 0, 'COMMA')}">
+                        </td>
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:if="${inventory.quantity == 0}"
+                                  style="background:#ffebee; color:#c62828;">재고 없음</span>
+                            <span class="badge"
+                                  th:if="${inventory.quantity > 0}"
+                                  style="background:#fff3e0; color:#ef6c00;">재고 부족</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(lowStockInventories)}">
+                        <td colspan="4" class="text-center empty-row">재고 부족 품목이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>

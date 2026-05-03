@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>입출고 이력</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/stock-histories">입출고 이력</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>입출고 이력</h1>
+            <div class="page-actions">
+                <a class="btn btn-primary" href="/stock-ins/new">입고 등록</a>
+                <a class="btn btn-secondary" href="/stock-outs/new">출고 등록</a>
+                <a class="btn btn-success" href="/inventories">현재 재고</a>
+                <a class="btn btn-warning"
+                   th:href="@{/stock-histories/excel(
+                        startDate=${startDate},
+                        endDate=${endDate},
+                        itemName=${itemName},
+                        historyType=${historyType}
+                   )}">
+                    엑셀 다운로드
+                </a>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <div class="summary-item">
+                <div class="summary-value">
+                    검색결과 : <span th:text="${#numbers.formatInteger(#lists.size(histories), 0, 'COMMA')}">0</span> 건
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-value">
+                    총 입고 수량 : <span th:text="${#numbers.formatInteger(stockInQuantity, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-value">
+                    총 출고 수량 : <span th:text="${#numbers.formatInteger(stockOutQuantity, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-value">
+                    입출고 차이 : <span th:text="${#numbers.formatInteger(balanceQuantity, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+        </div>
+
+        <form method="get" action="/stock-histories" class="search-box">
+            <div class="search-grid">
+                <div class="form-row">
+                    <label>시작일</label>
+                    <input type="date" name="startDate" th:value="${startDate}">
+                </div>
+
+                <div class="form-row">
+                    <label>종료일</label>
+                    <input type="date" name="endDate" th:value="${endDate}">
+                </div>
+
+                <div class="form-row">
+                    <label>품명</label>
+                    <input type="text" name="itemName" th:value="${itemName}" placeholder="품명 검색">
+                </div>
+
+                <div class="form-row">
+                    <label>구분</label>
+                    <select name="historyType">
+                        <option value="ALL" th:selected="${historyType == 'ALL'}">전체</option>
+                        <option value="IN" th:selected="${historyType == 'IN'}">입고</option>
+                        <option value="OUT" th:selected="${historyType == 'OUT'}">출고</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">검색</button>
+                <a class="btn btn-secondary" href="/stock-histories">초기화</a>
+            </div>
+        </form>
+
+        <div class="table-card">
+            <div class="table-title-row">
+                <h2>입출고 통합 이력</h2>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th class="text-center">번호</th>
+                        <th>일자</th>
+                        <th class="text-center">구분</th>
+                        <th>품명</th>
+                        <th>규격</th>
+                        <th class="text-right">수량</th>
+                        <th>구입처/사용처</th>
+                        <th>메모</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="history, stat : ${histories}">
+                        <td class="text-center" th:text="${stat.count}"></td>
+                        <td th:text="${history.date}"></td>
+
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:if="${history.type == '입고'}"
+                                  style="background:#e8f5e9; color:#2e7d32;">입고</span>
+
+                            <span class="badge"
+                                  th:if="${history.type == '출고'}"
+                                  style="background:#ffebee; color:#c62828;">출고</span>
+                        </td>
+
+                        <td th:text="${history.itemName}"></td>
+                        <td th:text="${history.specification}"></td>
+
+                        <td class="text-right"
+                            th:classappend="${history.quantity >= 0 ? ' stock-normal' : ' stock-zero'}"
+                            th:text="${history.quantity > 0 ? '+' + #numbers.formatInteger(history.quantity, 0, 'COMMA') : #numbers.formatInteger(history.quantity, 0, 'COMMA')}">
+                        </td>
+
+                        <td th:text="${history.partnerName}"></td>
+                        <td class="memo-cell" th:text="${history.memo}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(histories)}">
+                        <td colspan="8" class="text-center empty-row">검색된 입출고 이력이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

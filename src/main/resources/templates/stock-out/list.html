@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>출고 목록</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://uicdn.toast.com/grid/latest/tui-grid.css">
+    <script src="https://uicdn.toast.com/grid/latest/tui-grid.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>출고 목록</h1>
+            <div class="page-actions">
+                <a class="btn btn-primary" href="/stock-outs/new">출고 등록</a>
+                <a class="btn btn-success" href="/inventories">현재 재고</a>
+                <a class="btn btn-warning"
+                   th:href="@{/stock-outs/excel(
+                        startDate=${startDate},
+                        endDate=${endDate},
+                        itemName=${itemName},
+                        destination=${destination}
+                   )}">
+                    엑셀 다운로드
+                </a>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <div class="summary-item">
+                <div class="summary-value">
+                    검색결과 : <span th:text="${#numbers.formatInteger(#lists.size(stockOuts), 0, 'COMMA')}">0</span> 건
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-value">
+                    총 출고 수량 : <span th:text="${#numbers.formatInteger(totalQuantity, 0, 'COMMA')}">0</span> 개
+                </div>
+            </div>
+        </div>
+
+        <form method="get" action="/stock-outs" class="search-box">
+            <div class="search-grid">
+                <div class="form-row">
+                    <label>시작일</label>
+                    <input type="date" name="startDate" th:value="${startDate}">
+                </div>
+
+                <div class="form-row">
+                    <label>종료일</label>
+                    <input type="date" name="endDate" th:value="${endDate}">
+                </div>
+
+                <div class="form-row">
+                    <label>품명</label>
+                    <input type="text" name="itemName" th:value="${itemName}" placeholder="품명 검색">
+                </div>
+
+                <div class="form-row">
+                    <label>출고처/사용처</label>
+                    <input type="text" name="destination" th:value="${destination}" placeholder="사용처 검색">
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">검색</button>
+                <a class="btn btn-secondary" href="/stock-outs">초기화</a>
+            </div>
+        </form>
+
+        <div class="table-card">
+            <div class="table-title-row">
+                <h2>출고 내역</h2>
+            </div>
+
+            <div style="padding: 16px;">
+                <div id="stockOutGrid"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    const stockOutData = [];
+
+    /*[# th:each="stockOut, stat : ${stockOuts}"]*/
+    stockOutData.push({
+        no: /*[[${stat.count}]]*/ 1,
+        id: /*[[${stockOut.id}]]*/ 0,
+        stockOutDate: /*[[${stockOut.stockOutDate}]]*/ '',
+        itemName: /*[[${stockOut.item != null ? stockOut.item.name : ''}]]*/ '',
+        specification: /*[[${stockOut.item != null ? stockOut.item.specification : ''}]]*/ '',
+        quantity: /*[[${stockOut.quantity != null ? stockOut.quantity : 0}]]*/ 0,
+        destination: /*[[${stockOut.destination}]]*/ '',
+        memo: /*[[${stockOut.memo}]]*/ ''
+    });
+    /*[/]*/
+
+    const stockOutGrid = new tui.Grid({
+        el: document.getElementById('stockOutGrid'),
+        data: stockOutData,
+        scrollX: true,
+        scrollY: true,
+        bodyHeight: 520,
+        rowHeight: 42,
+        minRowHeight: 42,
+        pageOptions: {
+            useClient: true,
+            perPage: 20
+        },
+        columns: [
+            {
+                header: '번호',
+                name: 'no',
+                width: 70,
+                align: 'center'
+            },
+            {
+                header: '출고일자',
+                name: 'stockOutDate',
+                width: 120,
+                align: 'center',
+                sortable: true
+            },
+            {
+                header: '품명',
+                name: 'itemName',
+                width: 200,
+                sortable: true,
+                filter: 'text'
+            },
+            {
+                header: '규격',
+                name: 'specification',
+                width: 180,
+                filter: 'text'
+            },
+            {
+                header: '수량',
+                name: 'quantity',
+                width: 100,
+                align: 'right',
+                sortable: true,
+                formatter: ({value}) => formatNumber(value)
+            },
+            {
+                header: '출고처/사용처',
+                name: 'destination',
+                width: 200,
+                filter: 'text'
+            },
+            {
+                header: '메모',
+                name: 'memo',
+                width: 260
+            },
+            {
+                header: '관리',
+                name: 'manage',
+                width: 130,
+                align: 'center',
+                formatter: ({row}) => {
+                    return `
+                        <div class="grid-action-buttons">
+                            <a class="grid-btn grid-btn-edit" href="/stock-outs/${row.id}/edit">수정</a>
+                            <form action="/stock-outs/${row.id}/delete"
+                                  method="post"
+                                  onsubmit="return confirm('삭제하시겠습니까? 출고 수량이 재고로 복구됩니다.');">
+                                <button type="submit" class="grid-btn grid-btn-delete">삭제</button>
+                            </form>
+                        </div>
+                    `;
+                }
+            }
+        ]
+    });
+
+    function formatNumber(value) {
+        if (value === null || value === undefined || value === '') {
+            return '0';
+        }
+
+        return Number(value).toLocaleString();
+    }
+</script>
+</body>
+</html>

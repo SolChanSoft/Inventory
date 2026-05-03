@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>입고 목록</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://uicdn.toast.com/grid/latest/tui-grid.css">
+    <script src="https://uicdn.toast.com/grid/latest/tui-grid.js"></script>
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>입고 목록</h1>
+            <div class="page-actions">
+                <a class="btn btn-primary" href="/stock-ins/new">입고 등록</a>
+                <a class="btn btn-success" href="/inventories">현재 재고</a>
+                <a class="btn btn-secondary" href="/stock-outs/new">출고 등록</a>
+                <a class="btn btn-warning"
+                   th:href="@{/stock-ins/excel(
+                        startDate=${startDate},
+                        endDate=${endDate},
+                        usageTypeId=${usageTypeId},
+                        itemName=${itemName},
+                        supplierName=${supplierName}
+                   )}">
+                    엑셀 다운로드
+                </a>
+            </div>
+        </div>
+
+        <div class="summary-item">
+            <div class="summary-value">
+                검색결과 : <span th:text="${#numbers.formatInteger(#lists.size(stockIns), 0, 'COMMA')}">0</span> 건
+            </div>
+
+            <div class="summary-value">
+                총 수량 : <span th:text="${#numbers.formatInteger(totalQuantity, 0, 'COMMA')}">0</span> 개
+            </div>
+
+            <div class="summary-value">
+                총 금액 : <span th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT')}">0</span> 원
+            </div>
+
+        </div>
+
+        <form method="get" action="/stock-ins" class="search-box">
+            <div class="search-grid">
+                <div class="form-row">
+                    <label>시작일</label>
+                    <input type="date" name="startDate" th:value="${startDate}">
+                </div>
+
+                <div class="form-row">
+                    <label>종료일</label>
+                    <input type="date" name="endDate" th:value="${endDate}">
+                </div>
+
+                <div class="form-row">
+                    <label>용도</label>
+                    <select name="usageTypeId">
+                        <option value="">전체</option>
+                        <option th:each="usageType : ${usageTypes}"
+                                th:value="${usageType.id}"
+                                th:selected="${usageTypeId != null and usageTypeId == usageType.id}"
+                                th:text="${usageType.name}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>품명</label>
+                    <input type="text" name="itemName" th:value="${itemName}" placeholder="품명 검색">
+                </div>
+
+                <div class="form-row">
+                    <label>구입처</label>
+                    <input type="text" name="supplierName" th:value="${supplierName}" placeholder="구입처 검색">
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">검색</button>
+                <a class="btn btn-secondary" href="/stock-ins">초기화</a>
+            </div>
+        </form>
+
+        <div class="table-card">
+            <div class="table-title-row">
+                <h2>입고 내역</h2>
+            </div>
+            <div style="padding: 16px;">
+                <div id="stockInGrid"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    const stockInData = [];
+
+    /*[# th:each="stockIn, stat : ${stockIns}"]*/
+    stockInData.push({
+        no: /*[[${stat.count}]]*/ 1,
+        id: /*[[${stockIn.id}]]*/ 0,
+        stockInDate: /*[[${stockIn.stockInDate}]]*/ '',
+        usageTypeName: /*[[${stockIn.usageType != null ? stockIn.usageType.name : ''}]]*/ '',
+        itemName: /*[[${stockIn.item != null ? stockIn.item.name : ''}]]*/ '',
+        specification: /*[[${stockIn.item != null ? stockIn.item.specification : ''}]]*/ '',
+        unitPrice: /*[[${stockIn.unitPrice != null ? stockIn.unitPrice : 0}]]*/ 0,
+        quantity: /*[[${stockIn.quantity != null ? stockIn.quantity : 0}]]*/ 0,
+        amount: 0,
+        supplierName: /*[[${stockIn.supplier != null ? stockIn.supplier.companyName : ''}]]*/ '',
+        supplierPhone: /*[[${stockIn.supplier != null ? stockIn.supplier.phone : ''}]]*/ '',
+        memo: /*[[${stockIn.memo}]]*/ ''
+    });
+    /*[/]*/
+
+    stockInData.forEach(row => {
+        row.amount = Number(row.unitPrice || 0) * Number(row.quantity || 0);
+    });
+
+    const stockInGrid = new tui.Grid({
+        el: document.getElementById('stockInGrid'),
+        data: stockInData,
+        scrollX: true,
+        scrollY: true,
+        bodyHeight: 520,
+        rowHeight: 42,
+        minRowHeight: 42,
+        pageOptions: {
+            useClient: true,
+            perPage: 20
+        },
+        columns: [
+            {
+                header: '번호',
+                name: 'no',
+                width: 70,
+                align: 'center'
+            },
+            {
+                header: '입고일자',
+                name: 'stockInDate',
+                width: 120,
+                align: 'center',
+                sortable: true
+            },
+            {
+                header: '용도',
+                name: 'usageTypeName',
+                width: 120,
+                sortable: true,
+                filter: 'select'
+            },
+            {
+                header: '품명',
+                name: 'itemName',
+                width: 180,
+                sortable: true,
+                filter: 'text'
+            },
+            {
+                header: '규격',
+                name: 'specification',
+                width: 160,
+                filter: 'text'
+            },
+            {
+                header: '단가',
+                name: 'unitPrice',
+                width: 80,
+                align: 'right',
+                sortable: true,
+                formatter: ({value}) => formatNumber(value)
+            },
+            {
+                header: '수량',
+                name: 'quantity',
+                width: 100,
+                align: 'right',
+                sortable: true,
+                formatter: ({value}) => formatNumber(value)
+            },
+            {
+                header: '금액',
+                name: 'amount',
+                width: 130,
+                align: 'right',
+                sortable: true,
+                formatter: ({value}) => formatNumber(value)
+            },
+            {
+                header: '구입처',
+                name: 'supplierName',
+                width: 160,
+                filter: 'text'
+            },
+            {
+                header: '연락처',
+                name: 'supplierPhone',
+                width: 110
+            },
+            {
+                header: '메모',
+                name: 'memo',
+                width: 220
+            },
+            {
+                header: '관리',
+                name: 'manage',
+                width: 130,
+                align: 'center',
+                formatter: ({row}) => {
+                    return `
+                        <div class="grid-action-buttons">
+                            <a class="grid-btn grid-btn-edit" href="/stock-ins/${row.id}/edit">수정</a>
+                            <form action="/stock-ins/${row.id}/delete"
+                                  method="post"
+                                  onsubmit="return confirm('삭제하시겠습니까? 재고 수량도 함께 차감됩니다.');">
+                                <button type="submit" class="grid-btn grid-btn-delete">삭제</button>
+                            </form>
+                        </div>
+                    `;
+                }
+            }
+        ]
+    });
+
+    function formatNumber(value) {
+        if (value === null || value === undefined || value === '') {
+            return '0';
+        }
+
+        return Number(value).toLocaleString();
+    }
+</script>
+</body>
+</html>

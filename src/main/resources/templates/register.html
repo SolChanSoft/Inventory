@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+<div class="naver-login-wrap">
+    <div class="naver-login-box">
+        <div class="naver-login-logo">Inventory</div>
+        <div class="naver-login-description">사용자 등록</div>
+
+        <p th:if="${errorMessage}" class="login-error" th:text="${errorMessage}">
+            오류 메시지
+        </p>
+
+        <form method="post" action="/register" class="naver-login-form">
+            <div class="naver-input-group">
+                <input type="text"
+                       name="username"
+                       th:value="${request.username}"
+                       placeholder="아이디"
+                       required
+                       autofocus>
+            </div>
+
+            <div class="naver-input-group">
+                <input type="text"
+                       name="displayName"
+                       th:value="${request.displayName}"
+                       placeholder="사용자 이름"
+                       required>
+            </div>
+
+            <div class="naver-input-group">
+                <input type="password"
+                       name="password"
+                       placeholder="비밀번호"
+                       required>
+            </div>
+
+            <div class="naver-input-group">
+                <input type="password"
+                       name="passwordConfirm"
+                       placeholder="비밀번호 확인"
+                       required>
+            </div>
+
+            <button type="submit" class="naver-login-button">회원가입</button>
+        </form>
+
+        <div class="naver-login-info">
+            이미 계정이 있으신가요?
+            <a href="/login"><strong>로그인</strong></a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

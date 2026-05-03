@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>구입처 관리</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/stock-histories">입출고 이력</a>
+            <a href="/items">품목 관리</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>구입처 관리</h1>
+            <div class="page-actions">
+                <a class="btn btn-primary" href="/suppliers/new">구입처 등록</a>
+            </div>
+        </div>
+
+        <div class="summary-box">
+            <div class="summary-item">
+                <div class="summary-value">
+                    검색결과 : <span th:text="${#numbers.formatInteger(#lists.size(suppliers), 0, 'COMMA')}">0</span> 건
+                </div>
+            </div>
+        </div>
+
+        <form method="get" action="/suppliers" class="search-box">
+            <div class="search-grid">
+                <div class="form-row">
+                    <label>상호</label>
+                    <input type="text" name="companyName" th:value="${companyName}" placeholder="상호 검색">
+                </div>
+
+                <div class="form-row">
+                    <label>연락처</label>
+                    <input type="text" name="phone" th:value="${phone}" placeholder="연락처 검색">
+                </div>
+
+                <div class="form-row">
+                    <label>사용 여부</label>
+                    <select name="activeStatus">
+                        <option value="" th:selected="${activeStatus == null or activeStatus == ''}">전체</option>
+                        <option value="ACTIVE" th:selected="${activeStatus == 'ACTIVE'}">사용</option>
+                        <option value="INACTIVE" th:selected="${activeStatus == 'INACTIVE'}">미사용</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">검색</button>
+                <a class="btn btn-secondary" href="/suppliers">초기화</a>
+            </div>
+        </form>
+
+        <div class="table-card">
+            <div class="table-title-row">
+                <h2>구입처 목록</h2>
+                <span class="count-badge">
+                    검색결과 : <span th:text="${#numbers.formatInteger(#lists.size(suppliers), 0, 'COMMA')}">0</span> 건
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th class="text-center">번호</th>
+                        <th>상호</th>
+                        <th>연락처</th>
+                        <th>주소</th>
+                        <th>메모</th>
+                        <th class="text-center">사용 여부</th>
+                        <th class="text-center">관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="supplier, stat : ${suppliers}">
+                        <td class="text-center" th:text="${stat.count}"></td>
+                        <td th:text="${supplier.companyName}"></td>
+                        <td th:text="${supplier.phone}"></td>
+                        <td th:text="${supplier.address}"></td>
+                        <td class="memo-cell" th:text="${supplier.memo}"></td>
+
+                        <td class="text-center">
+                            <span class="badge"
+                                  th:if="${supplier.active}"
+                                  style="background:#e8f5e9; color:#2e7d32;">사용</span>
+
+                            <span class="badge"
+                                  th:unless="${supplier.active}"
+                                  style="background:#eceff1; color:#607d8b;">미사용</span>
+                        </td>
+
+                        <td class="text-center">
+                            <a class="btn btn-warning btn-sm"
+                               th:href="@{/suppliers/{id}/edit(id=${supplier.id})}">수정</a>
+
+                            <form th:if="${supplier.active}"
+                                  th:action="@{/suppliers/{id}/inactive(id=${supplier.id})}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('이 구입처를 미사용 처리하시겠습니까?');">
+                                <button type="submit" class="btn-secondary btn-sm">미사용</button>
+                            </form>
+
+                            <form th:unless="${supplier.active}"
+                                  th:action="@{/suppliers/{id}/active(id=${supplier.id})}"
+                                  method="post"
+                                  style="display:inline;"
+                                  onsubmit="return confirm('이 구입처를 다시 사용 처리하시겠습니까?');">
+                                <button type="submit" class="btn-success btn-sm">사용</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(suppliers)}">
+                        <td colspan="7" class="text-center empty-row">검색된 구입처가 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

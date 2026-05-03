@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${formTitle}">입고 등록</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="page-wrapper">
+    <nav class="top-nav">
+        <div class="top-nav-title">재고관리 프로그램</div>
+        <div class="top-nav-menu">
+            <a href="/">홈</a>
+            <a href="/stock-ins">입고 목록</a>
+            <a href="/stock-ins/new">입고 등록</a>
+            <a href="/stock-outs">출고 목록</a>
+            <a href="/stock-outs/new">출고 등록</a>
+            <a href="/inventories">현재 재고</a>
+            <a href="/usage-types">용도 관리</a>
+            <a href="/suppliers">구입처 관리</a>
+            <a href="/logout">로그아웃</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1 th:text="${formTitle}">입고 등록</h1>
+            <div class="page-actions">
+                <a class="btn btn-secondary" href="/stock-ins">입고 목록</a>
+                <a class="btn btn-success" href="/inventories">현재 재고</a>
+            </div>
+        </div>
+
+        <form method="post" th:action="${formAction}" th:object="${stockInForm}" class="card">
+            <div class="form-grid">
+                <div class="form-row">
+                    <label>입고일자</label>
+                    <input type="date"
+                           th:field="*{stockInDate}"
+                           th:value="${stockInForm.stockInDate}"
+                           required>
+                </div>
+
+                <div class="form-row">
+                    <label>용도</label>
+                    <select th:field="*{usageTypeId}" required>
+                        <option value="">선택하세요</option>
+                        <option th:each="usageType : ${usageTypes}"
+                                th:value="${usageType.id}"
+                                th:text="${usageType.name}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <label>품명</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" th:field="*{itemName}" id="itemName" required>
+                        <button type="button" onclick="searchItem()">검색</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>규격</label>
+                    <input type="text" th:field="*{specification}" id="specification">
+                </div>
+
+                <div class="form-row full">
+                    <div id="itemSearchResult" class="result-box"></div>
+                </div>
+
+                <div class="form-row">
+                    <label>단가</label>
+                    <input type="number" th:field="*{unitPrice}" min="0" step="1" required>
+                </div>
+
+                <div class="form-row">
+                    <label>수량</label>
+                    <input type="number" th:field="*{quantity}" min="0" step="1" required>
+                </div>
+
+                <div class="form-row">
+                    <label>구입처 상호</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="supplierKeyword">
+                        <button type="button" onclick="searchSupplier()">검색</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label>신규 구입처</label>
+                    <a class="btn btn-secondary" id="newSupplierLink" href="/suppliers/new?returnUrl=/stock-ins/new">신규 구입처 등록</a>
+                </div>
+
+                <div class="form-row">
+                    <label>선택된 구입처 ID</label>
+                    <input type="text" th:field="*{supplierId}" id="supplierId" readonly>
+                </div>
+
+                <div class="form-row">
+                    <label>선택된 구입처</label>
+                    <input type="text"
+                           id="supplierCompanyName"
+                           th:value="${selectedSupplierCompanyName}"
+                           readonly>
+                </div>
+
+                <div class="form-row">
+                    <label>연락처</label>
+                    <input type="text"
+                           id="supplierPhone"
+                           th:value="${selectedSupplierPhone}"
+                           readonly>
+                </div>
+
+                <div class="form-row full">
+                    <div id="supplierSearchResult" class="result-box"></div>
+                </div>
+
+                <div class="form-row full">
+                    <label>메모</label>
+                    <textarea th:field="*{memo}"></textarea>
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button type="submit" class="btn-primary">저장</button>
+                <a class="btn btn-secondary" href="/stock-ins">취소</a>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    function searchItem() {
+        const keyword = document.getElementById('itemName').value;
+        const resultDiv = document.getElementById('itemSearchResult');
+
+        if (!keyword.trim()) {
+            alert('품명을 입력하세요.');
+            return;
+        }
+
+        fetch('/items/search?keyword=' + encodeURIComponent(keyword))
+            .then(response => response.json())
+            .then(data => {
+                resultDiv.innerHTML = '';
+
+                if (data.length === 0) {
+                    resultDiv.innerHTML =
+                        '<p class="notice">등록된 품목이 없습니다. 현재 입력한 품명과 규격으로 신규 품목이 등록됩니다.</p>';
+                    return;
+                }
+
+                let html = '<h3>기존 품목 검색 결과</h3>';
+                html += '<div class="table-responsive">';
+                html += '<table>';
+                html += '<tr><th>품명</th><th>규격</th><th>선택</th></tr>';
+
+                data.forEach(item => {
+                    html += '<tr>';
+                    html += '<td>' + escapeHtml(item.name) + '</td>';
+                    html += '<td>' + escapeHtml(item.specification || '') + '</td>';
+                    html += '<td><button type="button" onclick="selectItem('
+                        + '\'' + escapeQuotes(item.name) + '\', '
+                        + '\'' + escapeQuotes(item.specification || '') + '\''
+                        + ')">선택</button></td>';
+                    html += '</tr>';
+                });
+
+                html += '</table>';
+                html += '</div>';
+                resultDiv.innerHTML = html;
+            });
+    }
+
+    function selectItem(name, specification) {
+        document.getElementById('itemName').value = name;
+        document.getElementById('specification').value = specification;
+        document.getElementById('itemSearchResult').innerHTML = '<p class="notice">기존 품목이 선택되었습니다.</p>';
+    }
+
+    function searchSupplier() {
+        const keyword = document.getElementById('supplierKeyword').value;
+        const resultDiv = document.getElementById('supplierSearchResult');
+        const newSupplierLink = document.getElementById('newSupplierLink');
+
+        if (!keyword.trim()) {
+            alert('구입처 상호를 입력하세요.');
+            return;
+        }
+
+        newSupplierLink.href = '/suppliers/new?companyName='
+            + encodeURIComponent(keyword)
+            + '&returnUrl='
+            + encodeURIComponent('/stock-ins/new');
+
+        fetch('/suppliers/search?keyword=' + encodeURIComponent(keyword))
+            .then(response => response.json())
+            .then(data => {
+                resultDiv.innerHTML = '';
+
+                if (data.length === 0) {
+                    resultDiv.innerHTML =
+                        '<p class="notice">검색 결과가 없습니다.</p>' +
+                        '<a class="btn btn-secondary" href="/suppliers/new?companyName='
+                        + encodeURIComponent(keyword)
+                        + '&returnUrl='
+                        + encodeURIComponent('/stock-ins/new')
+                        + '">신규 구입처 등록</a>';
+                    return;
+                }
+
+                let html = '<h3>구입처 검색 결과</h3>';
+                html += '<div class="table-responsive">';
+                html += '<table>';
+                html += '<tr><th>상호</th><th>연락처</th><th>선택</th></tr>';
+
+                data.forEach(supplier => {
+                    html += '<tr>';
+                    html += '<td>' + escapeHtml(supplier.companyName) + '</td>';
+                    html += '<td>' + escapeHtml(supplier.phone || '') + '</td>';
+                    html += '<td><button type="button" onclick="selectSupplier('
+                        + supplier.id + ', '
+                        + '\'' + escapeQuotes(supplier.companyName) + '\', '
+                        + '\'' + escapeQuotes(supplier.phone || '') + '\''
+                        + ')">선택</button></td>';
+                    html += '</tr>';
+                });
+
+                html += '</table>';
+                html += '</div>';
+                resultDiv.innerHTML = html;
+            });
+    }
+
+    function selectSupplier(id, companyName, phone) {
+        document.getElementById('supplierId').value = id;
+        document.getElementById('supplierCompanyName').value = companyName;
+        document.getElementById('supplierPhone').value = phone;
+    }
+
+    function escapeQuotes(value) {
+        return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    function escapeHtml(value) {
+        return value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+</script>
+</body>
+</html>
