@@ -21,8 +21,15 @@ a {
 .top-nav {
     background: linear-gradient(135deg, #1e88e5, #1565c0);
     color: white;
-    padding: 18px 32px;
+    padding: 18px 0;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.top-nav-title,
+.top-nav-menu {
+    width: min(1200px, calc(100% - 32px));
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .top-nav-title {
@@ -333,7 +340,12 @@ tbody tr:hover {
     }
 
     .top-nav {
-        padding: 16px;
+        padding: 16px 0;
+    }
+
+    .top-nav-title,
+    .top-nav-menu {
+        width: min(100% - 20px, 1200px);
     }
 
     .container {

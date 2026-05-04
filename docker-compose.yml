@@ -3,7 +3,7 @@ version: '3.8'
 services:
   db:
     image: mariadb:11
-    container_name: my_mariadb
+    container_name: inventory-mariadb
     restart: always
     environment:
       # .env 파일의 값을 불러옴
@@ -11,18 +11,29 @@ services:
       MARIADB_DATABASE: ${DB_NAME}
       MARIADB_USER: ${DB_USER}
       MARIADB_PASSWORD: ${DB_PASSWORD}
+
+    # 외부포트(DB_PORT -> .env에서 설정된 값:내부포트(3306)
     ports:
       - "${DB_PORT}:3306"
     volumes:
       - ./mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
 
   app:
     build: .
     container_name: my_java_app
+    env_file:
+      - .env
     ports:
       - "${APP_PORT}:8080"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       # 이 설정으로 application-prod.yml을 읽게 됩니다.
       SPRING_PROFILES_ACTIVE: prod

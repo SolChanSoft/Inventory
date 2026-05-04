@@ -1,21 +1,27 @@
+server:
+  port: 8080
+
 spring:
   application:
-    name:Inventory
+    name: Inventory
 
   datasource:
     # docker-compose의 서비스 이름(db)을 호스트명으로 사용합니다.
-    url: jdbc:mariadb://inventory_db:3306/${DB_NAME:inventory_db}
-    username: ${DB_USER:inventory}
+    #url: jdbc:mariadb://db:3306/${DB_NAME:inventory_db}
+    url: jdbc:mariadb://db:3306/${DB_NAME:inventory_db}
+    username: ${DB_USER:root}
     password: ${DB_PASSWORD:no1gagyo!!}
     driver-class-name: org.mariadb.jdbc.Driver
-  server:
-    port:8090
+
 
   jpa:
-    hibernate.ddl-auto: update
+    hibernate:
+      ddl-auto: update
     show-sql: true
-    properties.hibernate.format_sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
   thymeleaf:
-    cache:false
+    cache: false
 

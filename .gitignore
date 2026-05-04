@@ -35,3 +35,14 @@ out/
 
 ### VS Code ###
 .vscode/
+*.cnf
+*.00000001
+*.log
+*.info
+*.frm
+*.ibd
+*.opt
+*.MAD
+*.MAI
+*.CSM
+*.CSV

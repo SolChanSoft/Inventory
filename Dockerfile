@@ -7,16 +7,10 @@ LABEL authors="hvirus"
 ARG JAR_FILE=build/libs/*.jar
 COPY ${JAR_FILE} Inventory-0.0.1-SNAPSHOT.jar
 
-# 3. MariaDB 필수 환경 변수 설정
-ENV MARIADB_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
-ENV MARIADB_DATABASE=${DB_NAME}
-ENV MARIADB_USER=${DB_USER}
-ENV MARIADB_PASSWORD=${DB_PASSWORD}
-
-# 포트 설정 (기본 3306)
-EXPOSE 3306
+# 포트 설정 (기본 3306) 웹은: 8080으로 설정
+EXPOSE 8080
 
 
 # 4. 앱 실행 명령어
-ENTRYPOINT ["java", "-jar", "Inventory-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-Dspring.profiles.active=prod",  "-jar", "Inventory-0.0.1-SNAPSHOT.jar"]
 
