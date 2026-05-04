@@ -4,6 +4,41 @@
     <meta charset="UTF-8">
     <title th:text="${formTitle}">입고 등록</title>
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+        #stockInItemTable {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        #stockInItemTable .item-name-column {
+            width: 35%;
+        }
+
+        #stockInItemTable .specification-column {
+            width: 30%;
+        }
+
+        #stockInItemTable .unit-price-column {
+            width: 11%;
+        }
+
+        #stockInItemTable .quantity-column {
+            width: 10%;
+        }
+
+        #stockInItemTable .search-column {
+            width: 8%;
+        }
+
+        #stockInItemTable .delete-column {
+            width: 8%;
+        }
+
+        #stockInItemTable input {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    </style>
 </head>
 <body>
 <div class="page-wrapper">
@@ -16,6 +51,7 @@
             <a href="/stock-outs">출고 목록</a>
             <a href="/stock-outs/new">출고 등록</a>
             <a href="/inventories">현재 재고</a>
+            <a href="/stock-histories">입출고 이력</a>
             <a href="/usage-types">용도 관리</a>
             <a href="/suppliers">구입처 관리</a>
             <a href="/logout">로그아웃</a>
@@ -50,33 +86,6 @@
                                 th:text="${usageType.name}">
                         </option>
                     </select>
-                </div>
-
-                <div class="form-row">
-                    <label>품명</label>
-                    <div style="display:flex; gap:8px;">
-                        <input type="text" th:field="*{itemName}" id="itemName" required>
-                        <button type="button" onclick="searchItem()">검색</button>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <label>규격</label>
-                    <input type="text" th:field="*{specification}" id="specification">
-                </div>
-
-                <div class="form-row full">
-                    <div id="itemSearchResult" class="result-box"></div>
-                </div>
-
-                <div class="form-row">
-                    <label>단가</label>
-                    <input type="number" th:field="*{unitPrice}" min="0" step="1" required>
-                </div>
-
-                <div class="form-row">
-                    <label>수량</label>
-                    <input type="number" th:field="*{quantity}" min="0" step="1" required>
                 </div>
 
                 <div class="form-row">
@@ -118,6 +127,75 @@
                 </div>
 
                 <div class="form-row full">
+                    <h3>구입목록</h3>
+                    <div class="table-responsive">
+                        <table id="stockInItemTable">
+                                <colgroup>
+                                    <col class="item-name-column">
+                                    <col class="specification-column">
+                                    <col class="unit-price-column">
+                                    <col class="quantity-column">
+                                    <col class="search-column">
+                                    <col class="delete-column">
+                                </colgroup>
+                            <thead>
+                            <tr>
+                                <th>품명</th>
+                                <th>규격</th>
+                                <th>단가</th>
+                                <th>수량</th>
+                                <th>품목검색</th>
+                                <th>삭제</th>
+                            </tr>
+                            </thead>
+                            <tbody id="stockInItemBody">
+                            <tr th:each="item, stat : *{items}">
+                                <td>
+                                    <input type="text"
+                                           th:field="*{items[__${stat.index}__].itemName}"
+                                           th:id="|itemName${stat.index}|"
+                                           required>
+                                </td>
+                                <td>
+                                    <input type="text"
+                                           th:field="*{items[__${stat.index}__].specification}"
+                                           th:id="|specification${stat.index}|">
+                                </td>
+                                <td>
+                                    <input type="number"
+                                           th:field="*{items[__${stat.index}__].unitPrice}"
+                                           min="0"
+                                           step="1"
+                                           required>
+                                </td>
+                                <td>
+                                    <input type="number"
+                                           th:field="*{items[__${stat.index}__].quantity}"
+                                           min="0"
+                                           step="1"
+                                           required>
+                                </td>
+                                <td>
+                                    <button type="button" th:onclick="|searchItem(${stat.index})|">검색</button>
+                                </td>
+                                <td>
+                                    <button type="button" onclick="removeItemRow(this)">삭제</button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <button type="button" class="btn btn-secondary" onclick="addItemRow()">품목 추가</button>
+                    </div>
+                </div>
+
+                <div class="form-row full">
+                    <div id="itemSearchResult" class="result-box"></div>
+                </div>
+
+                <div class="form-row full">
                     <label>메모</label>
                     <textarea th:field="*{memo}"></textarea>
                 </div>
@@ -132,8 +210,79 @@
 </div>
 
 <script>
-    function searchItem() {
-        const keyword = document.getElementById('itemName').value;
+    let selectedItemRowIndex = 0;
+
+    function getItemRowCount() {
+        return document.querySelectorAll('#stockInItemBody tr').length;
+    }
+
+    function addItemRow() {
+        const tbody = document.getElementById('stockInItemBody');
+        const index = getItemRowCount();
+
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+            '<td>' +
+            '<input type="text" name="items[' + index + '].itemName" id="itemName' + index + '" required>' +
+            '</td>' +
+            '<td>' +
+            '<input type="text" name="items[' + index + '].specification" id="specification' + index + '">' +
+            '</td>' +
+            '<td>' +
+            '<input type="number" name="items[' + index + '].unitPrice" min="0" step="1" required>' +
+            '</td>' +
+            '<td>' +
+            '<input type="number" name="items[' + index + '].quantity" min="0" step="1" required>' +
+            '</td>' +
+            '<td>' +
+            '<button type="button" onclick="searchItem(' + index + ')">검색</button>' +
+            '</td>' +
+            '<td>' +
+            '<button type="button" onclick="removeItemRow(this)">삭제</button>' +
+            '</td>';
+
+        tbody.appendChild(tr);
+    }
+
+    function removeItemRow(button) {
+        const tbody = document.getElementById('stockInItemBody');
+
+        if (tbody.querySelectorAll('tr').length <= 1) {
+            alert('구입목록은 최소 1개 이상 필요합니다.');
+            return;
+        }
+
+        button.closest('tr').remove();
+        reindexItemRows();
+    }
+
+    function reindexItemRows() {
+        const rows = document.querySelectorAll('#stockInItemBody tr');
+
+        rows.forEach((row, index) => {
+            const itemNameInput = row.querySelector('input[name$=".itemName"]');
+            const specificationInput = row.querySelector('input[name$=".specification"]');
+            const unitPriceInput = row.querySelector('input[name$=".unitPrice"]');
+            const quantityInput = row.querySelector('input[name$=".quantity"]');
+            const searchButton = row.querySelector('td:nth-child(5) button');
+
+            itemNameInput.name = 'items[' + index + '].itemName';
+            itemNameInput.id = 'itemName' + index;
+
+            specificationInput.name = 'items[' + index + '].specification';
+            specificationInput.id = 'specification' + index;
+
+            unitPriceInput.name = 'items[' + index + '].unitPrice';
+            quantityInput.name = 'items[' + index + '].quantity';
+
+            searchButton.setAttribute('onclick', 'searchItem(' + index + ')');
+        });
+    }
+
+    function searchItem(rowIndex) {
+        selectedItemRowIndex = rowIndex;
+
+        const keyword = document.getElementById('itemName' + rowIndex).value;
         const resultDiv = document.getElementById('itemSearchResult');
 
         if (!keyword.trim()) {
@@ -162,6 +311,7 @@
                     html += '<td>' + escapeHtml(item.name) + '</td>';
                     html += '<td>' + escapeHtml(item.specification || '') + '</td>';
                     html += '<td><button type="button" onclick="selectItem('
+                        + selectedItemRowIndex + ', '
                         + '\'' + escapeQuotes(item.name) + '\', '
                         + '\'' + escapeQuotes(item.specification || '') + '\''
                         + ')">선택</button></td>';
@@ -174,9 +324,9 @@
             });
     }
 
-    function selectItem(name, specification) {
-        document.getElementById('itemName').value = name;
-        document.getElementById('specification').value = specification;
+    function selectItem(rowIndex, name, specification) {
+        document.getElementById('itemName' + rowIndex).value = name;
+        document.getElementById('specification' + rowIndex).value = specification;
         document.getElementById('itemSearchResult').innerHTML = '<p class="notice">기존 품목이 선택되었습니다.</p>';
     }
 

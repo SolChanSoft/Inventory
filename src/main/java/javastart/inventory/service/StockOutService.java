@@ -20,15 +20,35 @@ public class StockOutService {
     private final ItemService itemService;
     private final InventoryService inventoryService;
 
-    public StockOut save(StockOutForm form) {
-        Item item = itemService.findById(form.getItemId());
+    public List<StockOut> saveAll(StockOutForm form) {
+        if (form.getItems() == null || form.getItems().isEmpty()) {
+            throw new IllegalArgumentException("출고 품목을 입력하세요.");
+        }
 
-        inventoryService.decrease(item, form.getQuantity());
+        return form.getItems().stream()
+                .filter(itemForm -> itemForm.getItemId() != null)
+                .map(itemForm -> saveOne(form, itemForm))
+                .toList();
+    }
+
+    public StockOut save(StockOutForm form) {
+        if (form.getItems() == null || form.getItems().isEmpty()) {
+            throw new IllegalArgumentException("출고 품목을 입력하세요.");
+        }
+
+        return saveOne(form, form.getItems().get(0));
+    }
+
+    private StockOut saveOne(StockOutForm form, StockOutForm.StockOutItemForm itemForm) {
+        Item item = itemService.findById(itemForm.getItemId());
+
+        inventoryService.decrease(item, itemForm.getQuantity());
 
         StockOut stockOut = new StockOut();
         stockOut.setStockOutDate(form.getStockOutDate());
         stockOut.setItem(item);
-        stockOut.setQuantity(form.getQuantity());
+        stockOut.setQuantity(itemForm.getQuantity());
+        stockOut.setUnitPrice(itemForm.getUnitPrice());
         stockOut.setDestination(form.getDestination());
         stockOut.setMemo(form.getMemo());
 
@@ -38,17 +58,24 @@ public class StockOutService {
     public StockOut update(Long id, StockOutForm form) {
         StockOut stockOut = findById(id);
 
+        if (form.getItems() == null || form.getItems().isEmpty()) {
+            throw new IllegalArgumentException("출고 품목을 입력하세요.");
+        }
+
+        StockOutForm.StockOutItemForm itemForm = form.getItems().get(0);
+
         Item oldItem = stockOut.getItem();
         int oldQuantity = stockOut.getQuantity();
 
-        Item newItem = itemService.findById(form.getItemId());
-        int newQuantity = form.getQuantity();
+        Item newItem = itemService.findById(itemForm.getItemId());
+        int newQuantity = itemForm.getQuantity();
 
         inventoryService.adjustStockOut(oldItem, oldQuantity, newItem, newQuantity);
 
         stockOut.setStockOutDate(form.getStockOutDate());
         stockOut.setItem(newItem);
         stockOut.setQuantity(newQuantity);
+        stockOut.setUnitPrice(itemForm.getUnitPrice());
         stockOut.setDestination(form.getDestination());
         stockOut.setMemo(form.getMemo());
 

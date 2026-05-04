@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -37,6 +38,9 @@ public class StockOut {
     @Column(nullable = false)
     private Integer quantity;
 
+    @Column(nullable = false, precision = 15, scale = 2)
+    private BigDecimal unitPrice;
+
     /**
      * 출고 용도 또는 사용처
      */
@@ -60,6 +64,10 @@ public class StockOut {
 
         if (this.quantity == null) {
             this.quantity = 0;
+        }
+
+        if (this.unitPrice == null) {
+            this.unitPrice = BigDecimal.ZERO;
         }
     }
 

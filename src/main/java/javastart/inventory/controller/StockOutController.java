@@ -66,6 +66,7 @@ public class StockOutController {
     public String form(Model model) {
         StockOutForm form = new StockOutForm();
         form.setStockOutDate(LocalDate.now());
+        form.getItems().add(new StockOutForm.StockOutItemForm());
 
         model.addAttribute("stockOutForm", form);
         model.addAttribute("items", itemService.findActiveItems());
@@ -89,7 +90,7 @@ public class StockOutController {
         }
 
         try {
-            stockOutService.save(stockOutForm);
+            stockOutService.saveAll(stockOutForm);
         } catch (IllegalArgumentException e) {
             model.addAttribute("items", itemService.findActiveItems());
             model.addAttribute("errorMessage", e.getMessage());
@@ -113,8 +114,12 @@ public class StockOutController {
             form.setStockOutDate(LocalDate.now());
         }
 
-        form.setItemId(stockOut.getItem().getId());
-        form.setQuantity(stockOut.getQuantity());
+        StockOutForm.StockOutItemForm itemForm = new StockOutForm.StockOutItemForm();
+        itemForm.setItemId(stockOut.getItem().getId());
+        itemForm.setQuantity(stockOut.getQuantity());
+        itemForm.setUnitPrice(stockOut.getUnitPrice());
+        form.getItems().add(itemForm);
+
         form.setDestination(stockOut.getDestination());
         form.setMemo(stockOut.getMemo());
 

@@ -858,68 +858,70 @@ tbody tr:hover {
     .quick-action-grid {
         grid-template-columns: 1fr;
     }
+}
 
-    /* ... existing code ... */
+/* Login Page - Access Denied/Register style */
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #102033, #1e88e5);
+    padding: 20px;
+}
 
-    /* Login */
-    .login-page {
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, #102033, #1e88e5);
-        padding: 20px;
-    }
+.login-card {
+    width: min(420px, 100%);
+    background: white;
+    border-radius: 24px;
+    padding: 34px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
 
-    .login-card {
-        width: min(420px, 100%);
-        background: white;
-        border-radius: 24px;
-        padding: 34px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-    }
+.login-title {
+    font-size: 32px;
+    font-weight: 900;
+    color: #102033;
+    text-align: center;
+    margin-bottom: 8px;
+}
 
-    .login-title {
-        font-size: 32px;
-        font-weight: 900;
-        color: #102033;
-        text-align: center;
-        margin-bottom: 8px;
-    }
+.login-subtitle {
+    font-size: 15px;
+    color: #607d8b;
+    text-align: center;
+    margin-bottom: 28px;
+}
 
-    .login-subtitle {
-        font-size: 15px;
-        color: #607d8b;
-        text-align: center;
-        margin-bottom: 28px;
-    }
-
-    .login-help {
-        margin-top: 18px;
-        font-size: 13px;
-        color: #78909c;
-        text-align: center;
-    }
+.login-help {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #78909c;
+    text-align: center;
 }
 
 /* Naver-like Login */
-.login-body {
+body.login-body {
+    margin: 0;
+    min-height: 100vh;
     background: #f5f6f7;
 }
 
-.naver-login-wrap {
+body.login-body .naver-login-wrap {
+    width: 100%;
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding-top: 110px;
+    padding-top: 95px;
 }
 
-.naver-login-box {
+body.login-body .naver-login-box {
     width: 460px;
     max-width: calc(100% - 32px);
+    margin: 0 auto;
 }
 
-.naver-login-logo {
+body.login-body .naver-login-logo {
     text-align: center;
     font-size: 46px;
     font-weight: 900;
@@ -928,24 +930,27 @@ tbody tr:hover {
     margin-bottom: 8px;
 }
 
-.naver-login-description {
+body.login-body .naver-login-description {
     text-align: center;
     color: #607d8b;
     font-size: 15px;
     margin-bottom: 34px;
 }
 
-.naver-login-form {
+body.login-body .naver-login-form {
     width: 100%;
 }
 
-.naver-input-group {
+body.login-body .naver-input-group {
+    width: 100%;
     margin-bottom: 10px;
 }
 
-.naver-input-group input {
+body.login-body .naver-input-group input {
+    display: block;
     width: 100%;
     height: 54px;
+    min-height: 54px;
     border: 1px solid #dadada;
     border-radius: 0;
     background: white;
@@ -954,15 +959,16 @@ tbody tr:hover {
     color: #263238;
 }
 
-.naver-input-group input:focus {
+body.login-body .naver-input-group input:focus {
     border-color: #1e88e5;
     box-shadow: none;
     outline: none;
 }
 
-.naver-login-button {
+body.login-body .naver-login-button {
     width: 100%;
     height: 56px;
+    min-height: 56px;
     margin-top: 12px;
     border: none;
     border-radius: 0;
@@ -973,13 +979,13 @@ tbody tr:hover {
     cursor: pointer;
 }
 
-.naver-login-button:hover {
+body.login-body .naver-login-button:hover {
     background: #1565c0;
     transform: none;
     filter: none;
 }
 
-.login-error {
+body.login-body .login-error {
     background: #ffebee;
     color: #c62828;
     border: 1px solid #ffcdd2;
@@ -988,7 +994,7 @@ tbody tr:hover {
     margin-bottom: 12px;
 }
 
-.login-notice {
+body.login-body .login-notice {
     background: #e8f5e9;
     color: #2e7d32;
     border: 1px solid #c8e6c9;
@@ -997,21 +1003,29 @@ tbody tr:hover {
     margin-bottom: 12px;
 }
 
-.naver-login-info {
+body.login-body .naver-login-info {
     text-align: center;
     color: #78909c;
     font-size: 13px;
     margin-top: 22px;
 }
 
-.naver-login-info strong {
+body.login-body .naver-login-info strong {
     color: #263238;
 }
 
 @media (max-width: 600px) {
-    .naver-login-wrap {
+    body.login-body .naver-login-wrap {
         padding-top: 70px;
-        align-items: flex-start;
+    }
+
+    body.login-body .naver-login-logo {
+        font-size: 38px;
+    }
+
+    body.login-body .naver-login-box {
+        width: 100%;
+        max-width: calc(100% - 28px);
     }
 }
 
@@ -1057,14 +1071,4 @@ tbody tr:hover {
 .grid-action-buttons .grid-btn-delete {
     background: #e53935;
     color: white;
-}
-
-    .naver-login-logo {
-        font-size: 38px;
-    }
-
-    .naver-login-box {
-        width: 100%;
-        max-width: calc(100% - 28px);
-    }
 }

@@ -24,9 +24,20 @@ public class StockInService {
     private final ItemService itemService;
     private final InventoryService inventoryService;
 
-    public StockIn save(StockInForm form) {
+    public List<StockIn> saveAll(StockInForm form) {
+        if (form.getItems() == null || form.getItems().isEmpty()) {
+            throw new IllegalArgumentException("입고 품목을 입력하세요.");
+        }
+
+        return form.getItems().stream()
+                .filter(itemForm -> itemForm.getItemName() != null && !itemForm.getItemName().isBlank())
+                .map(itemForm -> saveOne(form, itemForm))
+                .toList();
+    }
+
+    private StockIn saveOne(StockInForm form, StockInForm.StockInItemForm itemForm) {
         UsageType usageType = usageTypeService.findById(form.getUsageTypeId());
-        Item item = itemService.findOrCreate(form.getItemName(), form.getSpecification());
+        Item item = itemService.findOrCreate(itemForm.getItemName(), itemForm.getSpecification());
 
         Supplier supplier = null;
         if (form.getSupplierId() != null) {
@@ -39,14 +50,14 @@ public class StockInService {
         stockIn.setItem(item);
         stockIn.setItemName(item.getName());
         stockIn.setSpecification(item.getSpecification());
-        stockIn.setUnitPrice(form.getUnitPrice());
-        stockIn.setQuantity(form.getQuantity());
+        stockIn.setUnitPrice(itemForm.getUnitPrice());
+        stockIn.setQuantity(itemForm.getQuantity());
         stockIn.setSupplier(supplier);
         stockIn.setMemo(form.getMemo());
 
         StockIn savedStockIn = stockInRepository.save(stockIn);
 
-        inventoryService.increase(item, form.getQuantity());
+        inventoryService.increase(item, itemForm.getQuantity());
 
         return savedStockIn;
     }
@@ -54,18 +65,24 @@ public class StockInService {
     public StockIn update(Long id, StockInForm form) {
         StockIn stockIn = findById(id);
 
+        if (form.getItems() == null || form.getItems().isEmpty()) {
+            throw new IllegalArgumentException("입고 품목을 입력하세요.");
+        }
+
+        StockInForm.StockInItemForm itemForm = form.getItems().get(0);
+
         Item oldItem = stockIn.getItem();
         int oldQuantity = stockIn.getQuantity();
 
         UsageType usageType = usageTypeService.findById(form.getUsageTypeId());
-        Item newItem = itemService.findOrCreate(form.getItemName(), form.getSpecification());
+        Item newItem = itemService.findOrCreate(itemForm.getItemName(), itemForm.getSpecification());
 
         Supplier supplier = null;
         if (form.getSupplierId() != null) {
             supplier = supplierService.findById(form.getSupplierId());
         }
 
-        inventoryService.adjust(oldItem, oldQuantity, newItem, form.getQuantity());
+        inventoryService.adjust(oldItem, oldQuantity, newItem, itemForm.getQuantity());
 
         if (form.getStockInDate() != null) {
             stockIn.setStockInDate(form.getStockInDate());
@@ -75,8 +92,8 @@ public class StockInService {
         stockIn.setItem(newItem);
         stockIn.setItemName(newItem.getName());
         stockIn.setSpecification(newItem.getSpecification());
-        stockIn.setUnitPrice(form.getUnitPrice());
-        stockIn.setQuantity(form.getQuantity());
+        stockIn.setUnitPrice(itemForm.getUnitPrice());
+        stockIn.setQuantity(itemForm.getQuantity());
         stockIn.setSupplier(supplier);
         stockIn.setMemo(form.getMemo());
 

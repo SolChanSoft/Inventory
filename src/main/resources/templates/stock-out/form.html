@@ -4,6 +4,42 @@
     <meta charset="UTF-8">
     <title th:text="${formTitle}">출고 등록</title>
     <link rel="stylesheet" href="/css/style.css">
+    <style>
+        #stockOutItemTable {
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        #stockOutItemTable .item-column {
+            width: 38%;
+        }
+
+        #stockOutItemTable .quantity-column {
+            width: 12%;
+        }
+
+        #stockOutItemTable .unit-price-column {
+            width: 16%;
+        }
+
+        #stockOutItemTable .amount-column {
+            width: 18%;
+        }
+
+        #stockOutItemTable .delete-column {
+            width: 8%;
+        }
+
+        #stockOutItemTable input,
+        #stockOutItemTable select {
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #stockOutItemTable .amount-input {
+            background-color: #f5f5f5;
+        }
+    </style>
 </head>
 <body>
 <div class="page-wrapper">
@@ -16,6 +52,7 @@
             <a href="/stock-outs">출고 목록</a>
             <a href="/stock-outs/new">출고 등록</a>
             <a href="/inventories">현재 재고</a>
+            <a href="/stock-histories">입출고 이력</a>
             <a href="/usage-types">용도 관리</a>
             <a href="/suppliers">구입처 관리</a>
             <a href="/logout">로그아웃</a>
@@ -41,24 +78,74 @@
                 </div>
 
                 <div class="form-row">
-                    <label>품목</label>
-                    <select th:field="*{itemId}" required>
-                        <option value="">선택하세요</option>
-                        <option th:each="item : ${items}"
-                                th:value="${item.id}"
-                                th:text="${item.name + ' / ' + item.specification}">
-                        </option>
-                    </select>
-                </div>
-
-                <div class="form-row">
-                    <label>수량</label>
-                    <input type="number" th:field="*{quantity}" min="1" step="1" required>
-                </div>
-
-                <div class="form-row">
                     <label>출고처/사용처</label>
                     <input type="text" th:field="*{destination}" placeholder="예: 사무실, 현장, 고객사">
+                </div>
+
+                <div class="form-row full">
+                    <h3>출고 품목</h3>
+                    <div class="table-responsive">
+                        <table id="stockOutItemTable">
+                            <colgroup>
+                                <col class="item-column">
+                                <col class="quantity-column">
+                                <col class="unit-price-column">
+                                <col class="amount-column">
+                                <col class="delete-column">
+                            </colgroup>
+                            <thead>
+                            <tr>
+                                <th>출고 품목</th>
+                                <th>수량</th>
+                                <th>단가</th>
+                                <th>금액</th>
+                                <th>삭제</th>
+                            </tr>
+                            </thead>
+                            <tbody id="stockOutItemBody">
+                            <tr th:each="outItem, stat : *{items}">
+                                <td>
+                                    <select th:field="*{items[__${stat.index}__].itemId}" required>
+                                        <option value="">선택하세요</option>
+                                        <option th:each="item : ${items}"
+                                                th:value="${item.id}"
+                                                th:text="${item.name + ' / ' + item.specification}">
+                                        </option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number"
+                                           th:field="*{items[__${stat.index}__].quantity}"
+                                           min="1"
+                                           step="1"
+                                           th:oninput="|calculateStockOutAmount(${stat.index})|"
+                                           required>
+                                </td>
+                                <td>
+                                    <input type="number"
+                                           th:field="*{items[__${stat.index}__].unitPrice}"
+                                           min="0"
+                                           step="1"
+                                           th:oninput="|calculateStockOutAmount(${stat.index})|"
+                                           required>
+                                </td>
+                                <td>
+                                    <input type="text"
+                                           class="amount-input"
+                                           th:id="|amount${stat.index}|"
+                                           readonly>
+                                </td>
+                                <td>
+                                    <button type="button" onclick="removeStockOutItemRow(this)">삭제</button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="margin-top: 10px;">
+                        <button type="button" class="btn btn-secondary" onclick="addStockOutItemRow()">품목 추가</button>
+                    </div>
                 </div>
 
                 <div class="form-row full">
@@ -74,5 +161,118 @@
         </form>
     </main>
 </div>
+<script th:inline="javascript">
+    const activeItems = /*[[${items}]]*/ [];
+
+    function getStockOutItemRowCount() {
+        return document.querySelectorAll('#stockOutItemBody tr').length;
+    }
+
+    function addStockOutItemRow() {
+        const tbody = document.getElementById('stockOutItemBody');
+        const index = getStockOutItemRowCount();
+
+        const tr = document.createElement('tr');
+
+        let itemOptions = '<option value="">선택하세요</option>';
+        activeItems.forEach(item => {
+            const specification = item.specification ? item.specification : '';
+            itemOptions += '<option value="' + item.id + '">'
+                + escapeHtml(item.name + ' / ' + specification)
+                + '</option>';
+        });
+
+        tr.innerHTML =
+            '<td>' +
+            '<select name="items[' + index + '].itemId" required>' +
+            itemOptions +
+            '</select>' +
+            '</td>' +
+            '<td>' +
+            '<input type="number" name="items[' + index + '].quantity" min="1" step="1" oninput="calculateStockOutAmount(' + index + ')" required>' +
+            '</td>' +
+            '<td>' +
+            '<input type="number" name="items[' + index + '].unitPrice" min="0" step="1" oninput="calculateStockOutAmount(' + index + ')" required>' +
+            '</td>' +
+            '<td>' +
+            '<input type="text" class="amount-input" id="amount' + index + '" readonly>' +
+            '</td>' +
+            '<td>' +
+            '<button type="button" onclick="removeStockOutItemRow(this)">삭제</button>' +
+            '</td>';
+
+        tbody.appendChild(tr);
+    }
+
+    function removeStockOutItemRow(button) {
+        const tbody = document.getElementById('stockOutItemBody');
+
+        if (tbody.querySelectorAll('tr').length <= 1) {
+            alert('출고 품목은 최소 1개 이상 필요합니다.');
+            return;
+        }
+
+        button.closest('tr').remove();
+        reindexStockOutItemRows();
+    }
+
+    function reindexStockOutItemRows() {
+        const rows = document.querySelectorAll('#stockOutItemBody tr');
+
+        rows.forEach((row, index) => {
+            const itemSelect = row.querySelector('select[name$=".itemId"]');
+            const quantityInput = row.querySelector('input[name$=".quantity"]');
+            const unitPriceInput = row.querySelector('input[name$=".unitPrice"]');
+            const amountInput = row.querySelector('.amount-input');
+
+            itemSelect.name = 'items[' + index + '].itemId';
+
+            quantityInput.name = 'items[' + index + '].quantity';
+            quantityInput.setAttribute('oninput', 'calculateStockOutAmount(' + index + ')');
+
+            unitPriceInput.name = 'items[' + index + '].unitPrice';
+            unitPriceInput.setAttribute('oninput', 'calculateStockOutAmount(' + index + ')');
+
+            amountInput.id = 'amount' + index;
+
+            calculateStockOutAmount(index);
+        });
+    }
+
+    function calculateStockOutAmount(index) {
+        const quantityInput = document.querySelector('input[name="items[' + index + '].quantity"]');
+        const unitPriceInput = document.querySelector('input[name="items[' + index + '].unitPrice"]');
+        const amountInput = document.getElementById('amount' + index);
+
+        if (!quantityInput || !unitPriceInput || !amountInput) {
+            return;
+        }
+
+        const quantity = Number(quantityInput.value || 0);
+        const unitPrice = Number(unitPriceInput.value || 0);
+        const amount = quantity * unitPrice;
+
+        amountInput.value = amount.toLocaleString('ko-KR');
+    }
+
+    function calculateAllStockOutAmounts() {
+        const rows = document.querySelectorAll('#stockOutItemBody tr');
+
+        rows.forEach((row, index) => {
+            calculateStockOutAmount(index);
+        });
+    }
+
+    function escapeHtml(value) {
+        return value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', calculateAllStockOutAmounts);
+</script>
 </body>
 </html>

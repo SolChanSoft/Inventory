@@ -82,6 +82,7 @@ public class StockInController {
     public String form(Model model) {
         StockInForm form = new StockInForm();
         form.setStockInDate(LocalDate.now());
+        form.getItems().add(new StockInForm.StockInItemForm());
 
         model.addAttribute("stockInForm", form);
         model.addAttribute("usageTypes", usageTypeService.findActiveUsageTypes());
@@ -104,7 +105,7 @@ public class StockInController {
             return "stock-in/form";
         }
 
-        stockInService.save(stockInForm);
+        stockInService.saveAll(stockInForm);
         return "redirect:/stock-ins";
     }
 
@@ -121,10 +122,14 @@ public class StockInController {
         }
 
         form.setUsageTypeId(stockIn.getUsageType().getId());
-        form.setItemName(stockIn.getItem().getName());
-        form.setSpecification(stockIn.getItem().getSpecification());
-        form.setUnitPrice(stockIn.getUnitPrice());
-        form.setQuantity(stockIn.getQuantity());
+
+        StockInForm.StockInItemForm itemForm = new StockInForm.StockInItemForm();
+        itemForm.setItemName(stockIn.getItem().getName());
+        itemForm.setSpecification(stockIn.getItem().getSpecification());
+        itemForm.setUnitPrice(stockIn.getUnitPrice());
+        itemForm.setQuantity(stockIn.getQuantity());
+        form.getItems().add(itemForm);
+
         form.setMemo(stockIn.getMemo());
 
         if (stockIn.getSupplier() != null) {
